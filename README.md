@@ -1,16 +1,16 @@
 # StockFlow
 
-A Laravel inventory app for a small sports shop. Staff can check what needs restocking, record deliveries and sales, and trace each stock change back to its product.
+StockFlow helps a sports shop decide what to reorder, record deliveries and sales, and check why a product’s stock level changed.
 
-[Open StockFlow](https://stockflow-k8o9.onrender.com/) · [Local setup](#run-locally) · [Tests](#tests)
+[Open StockFlow](https://stockflow-k8o9.onrender.com/) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Local setup](#run-locally) · [Tests](#tests)
 
-The hosted app requires a StockFlow account. Visitors with a demo account have read-only access. The first visit after a period of inactivity may take about a minute while Render starts the service.
+![Inventory overview with stock by category, a stock health chart and products needing attention](docs/images/dashboard.webp)
 
-![StockFlow dashboard showing stock by category, inventory value in RM and products below their minimum level](docs/images/dashboard.webp)
-
-*Local development screenshot. The online demo started with 25 products, 700 units and 75 stock movements. The screenshot includes three additional products.*
+*The dashboard shows 700 units across 25 products, worth RM 101,636 at selling prices. Eight products need attention. Five are low and three are out of stock.*
 
 ## Try the demo
+
+The [hosted app](https://stockflow-k8o9.onrender.com/login) requires a StockFlow account. Demo visitors have read-only access. The first visit after a period of inactivity may take about a minute while Render starts the service.
 
 1. Open **Products** and search for `skipping rope` or `fi004`. Both searches find **Skipping Rope**.
 2. Open **Transaction History** and select **Stock Out** to review outgoing quantities and notes.
@@ -22,6 +22,34 @@ The hosted app requires a StockFlow account. Visitors with a demo account have r
 | Add or edit products | No | Yes |
 | Delete a product without transaction history | No | Yes |
 | Record stock in or out | No | Yes |
+
+## Screenshots
+
+These screens show the administrator’s view. Select an image to see it at full size.
+
+### Products
+
+[![Product list with search, SKU, category, price, quantity, stock status and administrator actions](docs/images/products.webp)](docs/images/products.webp)
+
+*Search by name, SKU or category. The list shows that Skipping Rope is sold out and Resistance Band Set has six units left.*
+
+### Stock In / Out
+
+<a href="docs/images/stock-management.webp"><img src="docs/images/stock-management.webp" width="665" alt="Stock movement form with product, movement type, quantity and optional notes"></a>
+
+*Choose a product and record a delivery or sale. An optional note explains the change to the next person checking the history.*
+
+### Transaction History
+
+[![Transaction history with a movement filter and dated entries for online orders](docs/images/transactions.webp)](docs/images/transactions.webp)
+
+*Filter by Stock In or Stock Out to trace a change. The first entry shows four Sports Hoodies leaving inventory for an online order.*
+
+### Sign in
+
+<a href="docs/images/login.webp"><img src="docs/images/login.webp" width="410" alt="StockFlow sign-in form with empty email and password fields"></a>
+
+*After sign-in, StockFlow checks the account’s role to decide which actions are available.*
 
 ## How stock changes work
 
@@ -121,3 +149,4 @@ The pre-deployment run passed 18 tests with 64 assertions. Coverage includes vis
 Render builds the root Dockerfile and serves Laravel's public directory on port 10000. The health check is `/up`. Production uses Neon PostgreSQL for inventory, sessions and cache. Set a dedicated `APP_KEY`, the public HTTPS `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql` and the private `DB_URL` in Render. Keep credentials out of Git and screenshots.
 
 Database migrations are managed separately from the Docker build. Use a direct Neon connection for migrations. A normal release does not require reloading the sample data.
+
