@@ -2,7 +2,7 @@
 
 StockFlow helps a sports shop decide what to reorder, record deliveries and sales, and check why a product’s stock level changed.
 
-[Open StockFlow](https://stockflow-k8o9.onrender.com/) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Local setup](#run-locally) · [Tests](#tests)
+[Try StockFlow](https://stockflow-k8o9.onrender.com/login) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Local setup](#run-locally) · [Tests](#tests)
 
 ![Inventory overview with stock by category, a stock health chart and products needing attention](docs/images/dashboard.webp)
 
@@ -47,9 +47,9 @@ These screens show the administrator’s view. Select an image to see it at full
 
 ### Sign in
 
-<a href="docs/images/login.webp"><img src="docs/images/login.webp" width="410" alt="StockFlow sign-in form with empty email and password fields"></a>
+<a href="docs/images/login.webp"><img src="docs/images/login.webp" width="410" alt="StockFlow login page with Sign in and Try Demo buttons"></a>
 
-*The standard sign-in form is shown above. When public access is enabled, a separate Try Demo button appears below it.*
+*Choose **Try Demo** to browse sample inventory without a password. Administrators use **Sign in** to manage stock.*
 
 ## How stock changes work
 
@@ -146,11 +146,12 @@ The test configuration uses an in-memory SQLite database. Run the suite in a sep
 php artisan test
 ```
 
-The pre-deployment run passed 18 tests with 64 assertions. Coverage includes visitor access, role permissions, product deletion, invalid quantities, stock balances, transaction history and duplicate submissions. Live browser checks also covered mobile layouts and case-insensitive search on PostgreSQL.
+**24 tests passed with 97 assertions** in the latest local run. Six tests cover demo access, including what happens if the demo account is missing, disabled or promoted to administrator. Coverage includes visitor access, role permissions, product deletion, invalid quantities, stock balances, transaction history and duplicate submissions. Live browser checks also covered mobile layouts and case-insensitive search on PostgreSQL.
 
 ## Deployment notes
 
 Render builds the root Dockerfile and serves Laravel's public directory on port 10000. The health check is `/up`. Production uses Neon PostgreSQL for inventory, sessions and cache. Set a dedicated `APP_KEY`, the public HTTPS `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql` and the private `DB_URL` in Render. Keep credentials out of Git and screenshots.
 
 Database migrations are managed separately from the Docker build. Use a direct Neon connection for migrations. A normal release does not require reloading the sample data.
+
 
