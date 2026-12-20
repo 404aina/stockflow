@@ -10,7 +10,7 @@ StockFlow helps a sports shop decide what to reorder, record deliveries and sale
 
 ## Try the demo
 
-The [hosted app](https://stockflow-k8o9.onrender.com/login) requires a StockFlow account. Demo visitors have read-only access. The first visit after a period of inactivity may take about a minute while Render starts the service.
+Open the [login page](https://stockflow-k8o9.onrender.com/login) and choose **Try Demo** to browse the sample inventory without entering a password. Demo visitors have read-only access. The first visit after a period of inactivity may take about a minute while Render starts the service.
 
 1. Open **Products** and search for `skipping rope` or `fi004`. Both searches find **Skipping Rope**.
 2. Open **Transaction History** and select **Stock Out** to review outgoing quantities and notes.
@@ -49,7 +49,7 @@ These screens show the administrator’s view. Select an image to see it at full
 
 <a href="docs/images/login.webp"><img src="docs/images/login.webp" width="410" alt="StockFlow sign-in form with empty email and password fields"></a>
 
-*After sign-in, StockFlow checks the account’s role to decide which actions are available.*
+*The standard sign-in form is shown above. When public access is enabled, a separate Try Demo button appears below it.*
 
 ## How stock changes work
 
@@ -133,6 +133,10 @@ php artisan serve
 ```
 
 Choose **admin** when prompted to try stock changes or **demo** for read-only access. The command asks for a password privately. To add a second account, run the command again with another email. Open [localhost](http://127.0.0.1:8000) while the server is running.
+
+### Optional public demo
+
+Only enable this on a database containing sample inventory and public-safe transaction notes. Create a dedicated demo account and set `STOCKFLOW_DEMO_USER_ID` to its numeric ID in the hosting environment. Leave the setting unset for private installations. After configuration changes, restart the service and refresh any cached configuration. StockFlow checks the selected account and its role again on protected requests.
 
 ## Tests
 

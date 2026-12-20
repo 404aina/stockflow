@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckDemoSession;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
@@ -27,6 +28,10 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1')
         ->name('login.submit');
 
+    Route::post('/demo', [AuthController::class, 'demo'])
+        ->middleware('throttle:10,1,stockflow-demo')
+        ->name('demo.login');
+
 });
 
 
@@ -39,7 +44,7 @@ Route::middleware('guest')->group(function () {
 |
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', CheckDemoSession::class])->group(function () {
 
     // Redirect homepage to dashboard
     Route::get('/', function () {
