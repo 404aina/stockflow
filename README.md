@@ -1,172 +1,123 @@
-# StockFlow 📦
+# StockFlow
 
-### Inventory Management System Built with Laravel
+A Laravel inventory app for a small sports shop. Staff can check what needs restocking, record deliveries and sales, and trace each stock change back to its product.
 
-StockFlow is a web-based inventory management application developed using Laravel, PHP, SQLite, Bootstrap and Chart.js.
+[Open StockFlow](https://stockflow-k8o9.onrender.com/) · [Local setup](#run-locally) · [Tests](#tests)
 
-The application helps users manage products, record stock movements, monitor inventory levels and visualize inventory information through a dashboard.
+The hosted app requires a StockFlow account. Visitors with a demo account have read-only access. The first visit after a period of inactivity may take about a minute while Render starts the service.
 
-This project was developed as a full-stack web development portfolio project.
+![StockFlow dashboard showing stock by category, inventory value in RM and products below their minimum level](docs/images/dashboard.webp)
 
-## Features
+*Local development screenshot. The online demo started with 25 products, 700 units and 75 stock movements. The screenshot includes three additional products.*
 
-### Dashboard
-- Total registered products
-- Total available stock
-- Low-stock and out-of-stock alerts
-- Potential inventory sales value
-- Inventory charts by category and stock status
+## Try the demo
 
-### Product Management
-- Add products
-- Edit product information
-- Delete unused products safely
-- Search by name, SKU or category
-- Validate product information
+1. Open **Products** and search for `skipping rope` or `fi004`. Both searches find **Skipping Rope**.
+2. Open **Transaction History** and select **Stock Out** to review outgoing quantities and notes.
+3. On **Dashboard**, compare the amount on hand with the minimum for each product under **Needs attention**.
 
-### Stock Management
-- Record Stock In and Stock Out transactions
-- Automatically update stock quantities
-- Prevent insufficient-stock transactions
-- Prevent repeated processing of the same request ID
-- Maintain transaction history
+| Action | Demo | Administrator |
+| --- | --- | --- |
+| View dashboard, search products and filter history | Yes | Yes |
+| Add or edit products | No | Yes |
+| Delete a product without transaction history | No | Yes |
+| Record stock in or out | No | Yes |
 
-### Transaction History
-- View stock movements
-- Filter Stock In and Stock Out
-- Track quantities, dates and notes
+## How stock changes work
 
-### Authentication
-- Administrator login
-- Secure password verification
-- Protected application routes
-- Logout functionality
+If a product has 10 units and an administrator records a sale of 3, StockFlow saves the new quantity of 7 and adds one outgoing movement. A request for 11 units would leave the original quantity and history unchanged.
 
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Backend | Laravel, PHP |
-| Frontend | HTML, Blade, Bootstrap 5 |
-| Database | SQLite |
-| Charts | Chart.js |
-| Testing | Laravel Feature Tests |
-| Version Control | Git and GitHub |
-
-## Database Design
-
-StockFlow uses two primary inventory tables:
-
-**products**
-
-Stores product names, SKUs, categories, selling prices, quantities and minimum stock thresholds.
-
-**stock_movements**
-
-Stores stock transactions, including product references, transaction types, quantities, notes and unique request identifiers.
-
-A product can have many stock movements.
-
-The application also uses Laravel's users table for authentication.
-
-## Installation
-
-### Requirements
-- PHP compatible with the installed Laravel version
-- Composer
-- SQLite support
-- Git
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/stockflow.git
+```mermaid
+flowchart TD
+    A[Administrator submits a movement] --> B[Validate product, type and quantity]
+    B -->|Invalid| C[Show an error]
+    B -->|Valid| D[Lock the product while updating]
+    D --> E{Already processed?}
+    E -->|Yes| F[Skip duplicate]
+    E -->|No| G{Enough stock for this change?}
+    G -->|No| C
+    G -->|Yes| H[Save quantity and movement together]
 ```
 
-### 2. Navigate to the project
+Each submission carries a unique request ID. Replaying the same submission cannot count the delivery twice. The product update and history entry share one database transaction, so they succeed or fail together. Products with history cannot be deleted.
 
-```bash
-cd stockflow
+## Architecture
+
+```mermaid
+flowchart TD
+    V[Visitor or administrator] -->|HTTPS| R[Render]
+    R --> A[Apache and PHP 8.4 in Docker]
+    A --> L[Laravel 13]
+    L --> B[Blade views and CSS]
+    L --> N[(Neon PostgreSQL)]
+    G[GitHub main branch] -->|Build from Dockerfile| R
 ```
 
-### 3. Install dependencies
+The dashboard shows stock by category, low-stock alerts and the total selling value of inventory in Malaysian ringgit. StockFlow calculates that value by multiplying each product's selling price by its quantity and adding the results.
 
-```bash
-composer install
+## Database
+
+```mermaid
+erDiagram
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : has
+    PRODUCTS {
+        bigint id PK
+        string sku UK
+        string name
+        string category
+        decimal price
+        int quantity
+        int min_stock
+    }
+    STOCK_MOVEMENTS {
+        bigint id PK
+        bigint product_id FK
+        string type
+        int quantity
+        string notes
+        uuid request_id UK
+        timestamp created_at
+    }
 ```
 
-### 4. Configure the environment
+One product can have many movements. Each movement's `product_id` identifies the product shown in history. The separate `users` table stores login details and roles. StockFlow checks permissions on the server before accepting changes.
 
-Copy `.env.example` to `.env`.
+## Run locally
+
+Use Git, Composer 2 and PHP 8.4 with PDO SQLite and the standard Laravel extensions. The Docker deployment also uses PDO PostgreSQL. These commands assume a new checkout in Windows PowerShell.
 
 ```powershell
+git clone https://github.com/404aina/stockflow.git
+Set-Location stockflow
 Copy-Item .env.example .env
-```
-
-Set the database connection:
-
-```ini
-DB_CONNECTION=sqlite
-```
-
-Create an empty `database/database.sqlite` file if it doesn't exist.
-
-### 5. Generate application key
-
-```bash
+New-Item -ItemType File -Path database/database.sqlite
+composer install
 php artisan key:generate
 ```
 
-### 6. Create database tables
+In the local `.env`, set `DB_CONNECTION=sqlite`. Leave `DB_URL` and `DB_DATABASE` unset so the app uses the local SQLite file. Start from a fresh terminal without cloud database overrides.
 
-```bash
+```powershell
 php artisan migrate
-```
-
-### 7. Start Laravel
-
-```bash
+php artisan db:seed --class=InventorySeeder
+php artisan stockflow:create-user
 php artisan serve
 ```
 
-Visit:
+Choose **admin** when prompted to try stock changes or **demo** for read-only access. The command asks for a password privately. To add a second account, run the command again with another email. Open [localhost](http://127.0.0.1:8000) while the server is running.
 
-`http://127.0.0.1:8000`
+## Tests
 
-An administrator account must be created locally before logging in. Public user registration is not enabled.
+The test configuration uses an in-memory SQLite database. Run the suite in a separate local terminal with no production database settings.
 
-## Testing
-
-Run the automated test suite:
-
-```bash
+```powershell
 php artisan test
 ```
 
-The test suite covers inventory operations, validation, duplicate submission handling, product deletion protection and authentication checks.
+The pre-deployment run passed 18 tests with 64 assertions. Coverage includes visitor access, role permissions, product deletion, invalid quantities, stock balances, transaction history and duplicate submissions. Live browser checks also covered mobile layouts and case-insensitive search on PostgreSQL.
 
-## Screenshots
+## Deployment notes
 
-Screenshots will be added for:
-- Dashboard
-- Product Management
-- Stock In / Out
-- Transaction History
-- Login Page
+Render builds the root Dockerfile and serves Laravel's public directory on port 10000. The health check is `/up`. Production uses Neon PostgreSQL for inventory, sessions and cache. Set a dedicated `APP_KEY`, the public HTTPS `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql` and the private `DB_URL` in Render. Keep credentials out of Git and screenshots.
 
-## Future Improvements
-
-- User roles and permissions
-- Product archiving
-- CSV export
-- Barcode scanning
-- Advanced reporting
-- Inventory cost tracking
-
-## Project Status
-
-Core features completed. Preparing for public deployment.
-
-## License
-
-This project follows the license included in the repository, if one is provided.
+Database migrations are managed separately from the Docker build. Use a direct Neon connection for migrations. A normal release does not require reloading the sample data.
