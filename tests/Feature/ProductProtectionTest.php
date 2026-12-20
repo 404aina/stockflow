@@ -15,7 +15,11 @@ class ProductProtectionTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(
+            User::factory()->create([
+                'role' => 'admin',
+            ])
+        );
     }
 
     public function test_product_with_transaction_history_cannot_be_deleted(): void

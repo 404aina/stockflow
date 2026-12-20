@@ -29,7 +29,8 @@ class StockMovementController extends Controller
         }
 
         // Retrieve the newest transactions first
-        $movements = $query->orderByDesc('id')
+        $movements = $query->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
