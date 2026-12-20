@@ -11,22 +11,38 @@ class ProductController extends Controller
     // 1. Display products and handle search
     public function index(Request $request)
     {
+        // Validate search input
         $data = $request->validate([
             'search' => 'nullable|string|max:100',
         ]);
 
+        // Remove unnecessary spaces
         $search = trim($data['search'] ?? '');
 
+        // Retrieve products
         $products = Product::query()
+
+            // Apply search only when something is entered
             ->when($search !== '', function ($query) use ($search) {
+
                 $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('sku', 'like', "%{$search}%")
-                      ->orWhere('category', 'like', "%{$search}%");
+
+                    // Search without worrying about uppercase or lowercase
+                    $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('sku', "%{$search}%")
+                    ->orWhereLike('category', "%{$search}%");
+
                 });
+
             })
+
+            // Display newest products first
             ->orderByDesc('id')
+
+            // Display 10 products per page
             ->paginate(10)
+
+            // Keep search results when changing pages
             ->withQueryString();
 
         return view('products.index', compact('products', 'search'));

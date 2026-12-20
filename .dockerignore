@@ -1,0 +1,52 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Git
+.git
+.github
+.gitignore
+
+# Local dependencies
+node_modules
+vendor
+
+# Local database files
+database/*.sqlite
+database/*.sqlite-*
+
+# Logs
+storage/logs/*
+*.log
+
+# Temporary Laravel files
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+bootstrap/cache/*.php
+
+# Private keys and authentication
+storage/*.key
+auth.json
+.npmrc
+
+# Development files
+.vscode
+.idea
+.phpunit.cache
+.phpunit.result.cache
+
+# Testing
+tests
+phpunit.xml
+
+# Local archives
+*.zip
+StockFlow-Option-A/
+StockFlow-Simple/
+
+# Operating system files
+.DS_Store
+Thumbs.db
